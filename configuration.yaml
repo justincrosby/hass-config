@@ -41,7 +41,6 @@ recorder:
       - sensor.hourly_weather_data
       - sensor.daily_weather_data
       - sensor.weather_hourly_forecasts_full_hourly_forecast
-      - sensor.outdoor_temperature
       - sensor.outdoor_humidity
       - sensor.weather_condition_icon
       - sensor.rainfall_forecast_today
@@ -57,9 +56,19 @@ recorder:
       - sensor.wind_summary
       - sensor.moon_summary
       - sensor.vancouver_summary
+    entity_globs:
+      - sensor.*_mqdockerup_*
+      - sensor.*_container_*
 # Enable lovelace
 lovelace:
-  mode: yaml
+  resource_mode: yaml
+  dashboards:
+    lovelace:
+      mode: yaml
+      filename: ui-lovelace.yaml
+      title: Overview
+      icon: mdi:view-dashboard
+      show_in_sidebar: true
   resources:
     - url: /hacsfiles/apexcharts-card/apexcharts-card.js
       type: module
@@ -103,7 +112,7 @@ lovelace:
       type: module
     - url: /hacsfiles/my-cards/my-cards.js
       type: module
-    - url: /hacsfiles/lovelace-paper-buttons-row/paper-buttons-row.js
+    - url: /hacsfiles/lovelace-paper-buttons-row/paper-buttons-row.js?v=20261221
       type: module
     - url: /hacsfiles/stack-in-card/stack-in-card.js
       type: module
@@ -130,6 +139,7 @@ http:
     - !secret reverse_proxy_ip_1
     - !secret reverse_proxy_ip_2
     - !secret reverse_proxy_ip_3
+    - 192.168.0.90
 # Allows you to issue voice commands from the frontend in enabled browsers
 conversation:
 # Enables support for tracking state changes over time.

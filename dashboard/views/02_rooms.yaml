@@ -112,9 +112,6 @@ sections:
             buttons:
               - entity: script.bedtime
                 icon: m3of:bed
-                tap_action:
-                  action: call_service
-                  service: script.bedtime
                 styles:
                   name:
                     color: grey
@@ -133,9 +130,6 @@ sections:
                     color: grey
               - entity: script.bedtime_reading
                 icon: m3of:book-ribbon
-                tap_action:
-                  action: call_service
-                  service: script.bedtime_reading
                 styles:
                   name:
                     color: grey

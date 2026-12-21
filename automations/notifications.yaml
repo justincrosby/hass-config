@@ -37,3 +37,48 @@
   mode: queued
   max: 20
   max_exceeded: silent
+
+- alias: NAS Temperature Warning
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.truenas_system_temperature
+      above: 75
+      for:
+        minutes: 5
+  actions:
+    - action: notify.mobile_app_pixel_10_pro
+      data:
+        title: >-
+          Warning: NAS temperature has been avove 75°C for more than 5 minutes.
+        message: >-
+          Current temperature: {{ states('sensor.truenas_system_temperature') }}
+
+- alias: NAS CPU Usage Warning
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.truenas_system_cpu_usage
+      above: 80
+      for:
+        minutes: 5
+  actions:
+    - action: notify.mobile_app_pixel_10_pro
+      data:
+        title: >-
+          Warning: NAS temperature has been avove 80% for more than 5 minutes.
+        message: >-
+          Current usage: {{ states('sensor.truenas_system_cpu_usage') }}%
+
+- alias: NAS Memory Usage Warning
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.truenas_system_memory_usage
+      above: 90
+      for:
+        minutes: 5
+  actions:
+    - action: notify.mobile_app_pixel_10_pro
+      data:
+        title: >-
+          Warning: NAS temperature has been avove 90% for more than 5 minutes.
+        message: >-
+          Current memory usage: {{ states('sensor.truenas_system_memory_usage') }}%

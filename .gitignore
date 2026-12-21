@@ -32,3 +32,6 @@ deps/
 .cloud/
 .ha_run.lock
 themes/
+.cache/
+beatify/
+quizify/

@@ -122,6 +122,35 @@ header:
                 border-radius: 24px
                 flex-basis: 1
                 flex-shrink: 0
+          - layout: name
+            name: Home Assistant
+            styles:
+              button:
+                flex-basis: 1
+                flex-shrink: 0
+              name:
+                color: var(--primary-text-color)
+          - layout: name
+            entity: update.home_assistant
+            name: >-
+              {% if
+              is_state('update.home_assistant',
+              'off') %}    ✅ Up to date {% else %} 🔔 Update available {%
+              endif %}
+            tap_action:
+              action: more-info
+            styles:
+              icon:
+                color: var(--md-sys-color-primary)
+              name:
+                color: var(--md-sys-color-primary)
+                font-weight: bold
+              button:
+                padding: 2px 8px
+                background-color: var(--md-sys-color-on-primary)
+                border-radius: 24px
+                flex-basis: 1
+                flex-shrink: 0
   layout: responsive
   badges_position: top
   badges_wrap: wrap

@@ -57,7 +57,10 @@
     event_type: zwave_js_value_notification
     event_data:
       node_id: 14
-      label: Scene 001
+      property: scene
+      property_name: scene
+      property_key: '001'
+      property_key_name: '001'
       value: KeyPressed
   action:
     - service: light.turn_on
@@ -69,7 +72,10 @@
     event_type: zwave_js_value_notification
     event_data:
       node_id: 14
-      label: Scene 001
+      property: scene
+      property_name: scene
+      property_key: '001'
+      property_key_name: '001'
       value: KeyPressed2x
   action:
     - service: light.turn_on
@@ -83,7 +89,10 @@
     event_type: zwave_js_value_notification
     event_data:
       node_id: 14
-      label: Scene 002
+      property: scene
+      property_name: scene
+      property_key: '002'
+      property_key_name: '002'
       value: KeyPressed
   action:
     - service: light.turn_off
@@ -113,7 +122,10 @@
     event_type: zwave_js_value_notification
     event_data:
       node_id: 13
-      label: Scene 001
+      property: scene
+      property_name: scene
+      property_key: '001'
+      property_key_name: '001'
       value: KeyPressed
   action:
     - service: light.turn_on
@@ -125,7 +137,10 @@
     event_type: zwave_js_value_notification
     event_data:
       node_id: 13
-      label: Scene 002
+      property: scene
+      property_name: scene
+      property_key: '002'
+      property_key_name: '002'
       value: KeyPressed
   action:
     - service: light.turn_off

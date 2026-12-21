@@ -10,6 +10,15 @@ header:
           - title: '{{ now().strftime(''%a %b %-d - %I:%M %p'') }}'
       - type: custom:mushroom-chips-card
         chips:
+          - type: entity
+            entity: binary_sensor.justin_presence
+            content_info: name
+          - type: entity
+            entity: binary_sensor.jenni_presence
+            content_info: name
+          - type: entity
+            entity: lock.front_door
+            content_info: none
           - type: conditional
             conditions:
               - condition: state
@@ -285,7 +294,7 @@ sections:
                           entity: sensor.house_average_temperature
                           primary: >
                             {{ states(entity) | round(1) }} {{
-                            state_attr('weather.pirateweather', 'temperature_unit')
+                            state_attr('sensor.house_average_temperature', 'unit_of_measurement')
                             }}
                           secondary: |
                             Indoor
@@ -317,7 +326,7 @@ sections:
                             }}
                           secondary: |
                             Outdoor
-                          icon: '{{ states(''sensor.weather_condition_icon'') }}'
+                          icon: '{{ states("sensor.weather_condition_icon") }}'
                           icon_color: >
                             {% set temp = state_attr('weather.pirateweather', 'temperature') | float %}
                             {% if temp < 13 %}
@@ -2274,7 +2283,7 @@ sections:
                       height: unset !important;
                       max-height: 100% !important;
                       transition: transform var(--md-sys-motion-expressive-spatial-default) !important;
-                    }
+                    }F
                     .bubble-pop-up-container {
                       padding-bottom: 64px !important;
                       
