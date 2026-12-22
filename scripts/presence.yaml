@@ -44,9 +44,7 @@ leave_home:
     - service: light.turn_off
       target:
         entity_id: light.all_lights
-    - service: homeassistant.turn_off
-      target:
-        entity_id: group.media_players
+    - service: script.turn_off_media_players
 be_right_back:
   alias: Be Right Back
   sequence:

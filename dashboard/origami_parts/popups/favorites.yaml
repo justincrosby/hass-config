@@ -27,6 +27,15 @@ cards:
           sign: open
         sub_button:
           bottom:
+            # The front door lock opens its controls to lock or unlock it
+            - entity: lock.front_door
+              name: Front Door
+              icon: >-
+                ${state === 'unlocked' ? 'mdi:lock-open-variant' : state === 'jammed'
+                ? 'mdi:lock-alert' : 'mdi:lock'}
+              state_content: state
+              tap_action:
+                action: more-info
             # While the TV is off, the row turns it on. Once it is on, the row opens the TV pop-up.
             - entity: media_player.lg_tv
               name: TV

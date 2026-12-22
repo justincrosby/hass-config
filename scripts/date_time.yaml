@@ -184,9 +184,7 @@ shutdown:
     - service: light.turn_off
       target:
         entity_id: light.all_lights
-    - service: homeassistant.turn_off
-      target:
-        entity_id: group.media_players
+    - service: script.turn_off_media_players
     - service: button.press
       target:
         entity_id: button.justins_pc_shutdown

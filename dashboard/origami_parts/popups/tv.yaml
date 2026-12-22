@@ -68,7 +68,7 @@ cards:
               always_visible: true
         rows: auto
 
-      # Receiver sources and reset volume
+      # Receiver sources
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
@@ -111,18 +111,8 @@ cards:
                     perform_action: script.turn_on
                     target:
                       entity_id: script.select_source_switch
-            - name: Volume
-              group:
-                - name: Reset
-                  icon: mdi:volume-high
-                  show_name: true
-                  tap_action:
-                    action: perform-action
-                    perform_action: script.turn_on
-                    target:
-                      entity_id: script.set_default_audio_levels
 
-      # The remote has back and home buttons and a round pad with an OK button
+      # The remote has back and home buttons, reset in the opposite corner and a round pad with an OK button
       - type: custom:bubble-card
         card_type: sub-buttons
         modules:
@@ -138,7 +128,7 @@ cards:
             display: grid !important;
             grid-template-columns: minmax(0, 1fr) repeat(3, var(--control-height-lg)) minmax(0, 1fr);
             grid-template-rows: repeat(3, var(--control-height-lg));
-            grid-template-areas: "back . up . home" ". left ok right ." ". . down . .";
+            grid-template-areas: "back . up . home" ". left ok right ." "reset . down . .";
             place-items: center;
           }
           ha-card .bubble-sub-button-bottom-container::before {
@@ -158,7 +148,7 @@ cards:
           ha-card .bubble-sub-button-bottom-container .bubble-sub-button .bubble-sub-button-icon:not(.hidden) {
             opacity: var(--opacity-strong) !important;
           }
-          ha-card .bubble-sub-button-bottom-container .bubble-sub-button:is(.back, .home) {
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button:is(.back, .home, .reset) {
             width: var(--control-height-sm) !important;
             height: var(--control-height-sm) !important;
             border-radius: var(--ha-card-border-radius) !important;
@@ -180,6 +170,7 @@ cards:
           }
           .back { grid-area: back; justify-self: start; }
           .home { grid-area: home; justify-self: end; }
+          .reset { grid-area: reset; justify-self: start; }
           .up { grid-area: up; }
           .left { grid-area: left; }
           .ok { grid-area: ok; }
@@ -208,6 +199,14 @@ cards:
                   entity_id: remote.android_tv_192_168_0_11
                 data:
                   command: HOME
+            - name: Reset volume
+              css_class: reset
+              icon: mdi:volume-high
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.set_default_audio_levels
             - name: Up
               css_class: up
               icon: mdi:chevron-up

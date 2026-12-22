@@ -9,8 +9,32 @@ origami_tiles:
 grid_options:
   columns: full
   rows: auto
+styles: |-
+  /* Give every tile its usual width, and the front door tile a little more so its name fits */
+  ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group {
+    grid-auto-columns: max-content !important;
+  }
+  ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group > .bubble-sub-button {
+    width: calc(2 * var(--org-row-min)) !important;
+  }
+  ha-card .bubble-sub-button-bottom-container .bubble-sub-button-group > .bubble-sub-button.front-door {
+    width: calc(2 * var(--org-row-min) + var(--ha-space-8)) !important;
+  }
 sub_button:
   bottom:
+    # Front door lock, always shown so it can be locked or unlocked from here
+    - name: Front Door
+      entity: lock.front_door
+      css_class: front-door
+      icon: mdi:lock
+      origami_base:
+        icon: >-
+          ${state === 'unlocked' ? 'mdi:lock-open-variant' : state === 'jammed'
+          ? 'mdi:lock-alert' : 'mdi:lock'}
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
     # Music, while the home audio player is playing, with the cover as its picture
     - name: Music
       entity: media_player.mass_home

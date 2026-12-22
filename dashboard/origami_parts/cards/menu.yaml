@@ -17,9 +17,11 @@ buttons:
   - name: Menu
     icon: mdi:menu
     special: sidebar
-  - name: Edit
-    icon: mdi:pencil-outline
-    special: edit
+  - name: Settings
+    icon: mdi:cog-outline
+    tap_action:
+      action: navigate
+      navigation_path: /config
 cards:
   # Server card for TrueNAS and Home Assistant updates
   type: custom:bubble-card
