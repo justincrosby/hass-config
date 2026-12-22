@@ -1,0 +1,120 @@
+type: custom:origami-header-card
+mode: menu
+position: top
+layout: grid
+all_users: true
+buttons:
+  - name: Dashboard
+    icon: mdi:view-dashboard-outline
+    tap_action:
+      action: navigate
+      navigation_path: /config/dashboard
+  - name: Autom.
+    icon: mdi:robot-outline
+    tap_action:
+      action: navigate
+      navigation_path: /config/automation/dashboard
+  - name: Menu
+    icon: mdi:menu
+    special: sidebar
+  - name: Edit
+    icon: mdi:pencil-outline
+    special: edit
+cards:
+  # Server card for TrueNAS and Home Assistant updates
+  type: custom:bubble-card
+  card_type: button
+  button_type: state
+  entity: sensor.truenas_system_memory_usage
+  icon: mdi:server
+  name: >-
+    {%- set c = states('sensor.truenas_system_cpu_usage') | float(-1) -%}
+    {%- set r = states('sensor.truenas_system_memory_usage') | float(-1) -%}
+    {%- set t = states('sensor.truenas_system_temperature') | float(-1) -%}
+    {%- set b = as_timestamp(states('sensor.backup_last_successful_automatic_backup'), default=none) -%}
+    {%- set a = (now().timestamp() - b) if b is not none else 0 -%}
+    {%- set u = states.update | selectattr('state', 'eq', 'on') | list | count -%}
+    {%- if r > 95 -%}Memory low
+    {%- elif c > 95 -%}CPU high
+    {%- elif t > 65 -%}Running hot
+    {%- elif a > 259200 -%}Backup due
+    {%- elif r > 85 -%}Memory low
+    {%- elif c > 80 -%}CPU high
+    {%- elif t > 55 -%}Running warm
+    {%- elif u > 0 -%}{{ u }} {{ 'update' if u == 1 else 'updates' }}
+    {%- else -%}All good
+    {%- endif -%}
+  state_content: >-
+    {%- set c = states('sensor.truenas_system_cpu_usage') -%}
+    {%- set t = states('sensor.truenas_system_temperature') -%}
+    CPU {{ c }}% · {{ t }} °C
+  scrolling_effect: false
+  modules:
+    - origami_base
+  tap_action:
+    action: navigate
+    navigation_path: '#popup_server'
+  button_action:
+    tap_action:
+      action: navigate
+      navigation_path: '#popup_server'
+  sub_button:
+    main:
+      - entity: sensor.truenas_system_cpu_usage
+        show_name: true
+        show_icon: false
+        show_background: false
+        origami_base:
+          name: ${num(state, 0, '%') || '–'}
+          label: CPU
+        tap_action:
+          action: more-info
+      - entity: sensor.truenas_system_memory_usage
+        show_name: true
+        show_icon: false
+        show_background: false
+        origami_base:
+          name: ${num(state, 0, '%') || '–'}
+          label: RAM
+        tap_action:
+          action: more-info
+css: |-
+  /* The menu looks like a pop-up: the same backdrop, background and shadow */
+  .scrim {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    background: var(--bubble-backdrop-background-color);
+  }
+  .sheet {
+    padding: calc(var(--ha-space-5) + var(--safe-area-inset-top, 0px)) var(--ha-space-5) var(--ha-space-6, 24px) var(--ha-space-5);
+    gap: var(--ha-space-5);
+    background: var(--popup-background);
+    box-shadow: var(--shadow-elevated);
+  }
+  .buttons {
+    gap: var(--ha-space-3);
+  }
+  .button {
+    background: none;
+    box-shadow: none;
+    padding: 0 !important;
+    gap: 12px !important;
+  }
+  .button ha-ripple {
+    display: none;
+  }
+  .sheet .buttons .button ha-icon {
+    width: 100%;
+    height: 72px;
+    border-radius: var(--radius-inner);
+    color: var(--color, var(--primary-text-color));
+    background: var(--fill-subtle);
+  }
+  .button:active ha-icon {
+    transform: scale(var(--press-scale));
+  }
+  .name {
+    display: block;
+    white-space: nowrap;
+    font-size: 13px;
+  }

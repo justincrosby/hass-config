@@ -1,0 +1,185 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_lights'
+name: Lights
+show_header: true
+popup_mode: adaptive-dialog
+close_by_clicking_outside: true
+scrolling_effect: false
+margin: 7px
+margin_top_mobile: 80px
+button_type: name
+show_icon: false
+with_bottom_offset: true
+modules:
+  - origami_base
+  - origami_popup
+origami_popup:
+  gap: var(--ha-space-5)
+  mini_popups:
+    lamps:
+      # A row for each lamp. Moving a slider to the start turns the lamp off.
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_slider
+        sub_button:
+          main: []
+          bottom:
+            - entity: light.living_room_lamp
+              name: Living room lamp
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+            - entity: light.leds_behind_couch
+              name: LEDs behind couch
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+            - entity: light.leds_behind_tv
+              name: LEDs behind TV
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+sub_button:
+  main: []
+  bottom: []
+cards:
+  - type: vertical-stack
+    cards:
+      # How many of the lamps are on as the title, since when below it, a power key and a slider for all lamps.
+      - type: custom:bubble-card
+        card_type: button
+        button_type: state
+        entity: light.living_room_lights
+        name: >-
+          {%- set lamps = expand('light.living_room_lights') -%}
+          {%- set n = lamps | selectattr('state', 'eq', 'on') | list | count -%}
+          {{ 'Lights off' if n == 0 else n ~ ' of ' ~ lamps | count ~ ' on' }}
+        show_icon: false
+        state_content: >-
+          {%- set t = states.light.living_room_lights.last_changed | as_local -%}
+          {{ 'since ' ~ t.strftime('%H:%M' if t.date() == now().date() else '%b %-d') }}
+        modules:
+          - origami_base
+        origami_base:
+          large: true
+        button_action:
+          tap_action:
+            action: none
+        rows: auto
+        sub_button:
+          bottom_layout: rows
+          main:
+            # While a lamp is on, the power key turns off every light in the home.
+            - icon: mdi:power
+              show_background: true
+              origami_base:
+                hidden: ${states('light.living_room_lights') !== 'on'}
+              tap_action:
+                action: perform-action
+                perform_action: light.turn_off
+                target:
+                  entity_id: all
+            # While all are off, it turns on the Relax scene.
+            - icon: mdi:power
+              show_background: true
+              origami_base:
+                hidden: ${states('light.living_room_lights') === 'on'}
+              tap_action:
+                action: perform-action
+                perform_action: scene.turn_on
+                target:
+                  entity_id: scene.living_room_relax
+          bottom:
+            - name: All lamps
+              group:
+                - sub_button_type: slider
+                  always_visible: true
+                - icon: mdi:chevron-down
+                  fill_width: false
+                  show_background: true
+                  tap_action:
+                    action: fire-dom-event
+                    mini_popup: lamps
+      # The scenes, without a card around them.
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_button
+        origami_base:
+          frameless: true
+        origami_button:
+          scroll: true
+          active: >-
+            ${states('light.living_room_lights') !== 'on' ? '' : ['scene.living_room_bright',
+            'scene.living_room_relax', 'scene.living_room_dimmed', 'scene.living_room_read',
+            'scene.living_room_nightlight'].reduce((last, id) => (Date.parse(states(id)) || 0) >
+            (Date.parse(states(last)) || 0) ? id : last, '')}
+        sub_button:
+          main: []
+          bottom:
+            - name: Scenes
+              group:
+                - name: Bright
+                  icon: mdi:white-balance-sunny
+                  show_name: true
+                  content_layout: icon-top
+                  origami_button:
+                    field: 'linear-gradient(135deg, #f3e6cc, #e6c68a 50%, #a9c0cc)'
+                    label: 100 %
+                  tap_action:
+                    action: perform-action
+                    perform_action: scene.turn_on
+                    target:
+                      entity_id: scene.living_room_bright
+                - name: Relax
+                  icon: mdi:sofa-outline
+                  show_name: true
+                  content_layout: icon-top
+                  origami_button:
+                    field: 'linear-gradient(135deg, #e6c68a, #c48f55 50%, #ae6e55)'
+                    label: 55 %
+                  tap_action:
+                    action: perform-action
+                    perform_action: scene.turn_on
+                    target:
+                      entity_id: scene.living_room_relax
+                - name: Dimmed
+                  icon: mdi:brightness-4
+                  show_name: true
+                  content_layout: icon-top
+                  origami_button:
+                    field: 'linear-gradient(135deg, #e6c68a, #c08470 50%, #8c7185)'
+                    label: 35 %
+                  tap_action:
+                    action: perform-action
+                    perform_action: scene.turn_on
+                    target:
+                      entity_id: scene.living_room_dimmed
+                - name: Read
+                  icon: mdi:book-open-page-variant
+                  show_name: true
+                  content_layout: icon-top
+                  origami_button:
+                    field: 'linear-gradient(135deg, #3a3448, #766481 50%, #a75050)'
+                    label: 60 %
+                  tap_action:
+                    action: perform-action
+                    perform_action: scene.turn_on
+                    target:
+                      entity_id: scene.living_room_read
+                - name: Nightlight
+                  icon: mdi:weather-night
+                  show_name: true
+                  content_layout: icon-top
+                  origami_button:
+                    field: 'linear-gradient(135deg, #353a4e, #606883 55%, #8f6a55)'
+                    label: 10 %
+                  tap_action:
+                    action: perform-action
+                    perform_action: scene.turn_on
+                    target:
+                      entity_id: scene.living_room_nightlight

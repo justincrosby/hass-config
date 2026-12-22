@@ -1,0 +1,165 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_favorites'
+name: Favorites
+button_type: name
+show_header: true
+show_icon: false
+show_previous_button: false
+popup_mode: adaptive-dialog
+scrolling_effect: false
+with_bottom_offset: true
+margin: 7px
+margin_top_mobile: 22px
+modules:
+  - origami_base
+  - origami_popup
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_tiles
+        origami_tiles:
+          layout: list
+          sign: open
+        sub_button:
+          bottom:
+            # While the TV is off, the row turns it on. Once it is on, the row opens the TV pop-up.
+            - entity: media_player.lg_tv
+              name: TV
+              icon: mdi:television
+              tap_action:
+                action: perform-action
+                perform_action: media_player.turn_on
+                target:
+                  entity_id: media_player.lg_tv
+              visibility:
+                - condition: state
+                  entity: media_player.lg_tv
+                  state: ['off', standby, unavailable, unknown]
+            - entity: media_player.lg_tv
+              name: TV
+              icon: mdi:television
+              state_content: source
+              tap_action:
+                action: navigate
+                navigation_path: '#popup_tv'
+              visibility:
+                - condition: state
+                  entity: media_player.lg_tv
+                  state_not: ['off', standby, unavailable, unknown]
+            - entity: light.all_lights
+              name: Lights
+              icon: mdi:lightbulb-on
+              state_content: state
+              tap_action:
+                action: navigate
+                navigation_path: '#popup_lights'
+            - entity: media_player.mass_home
+              name: Music
+              icon: mdi:speaker
+              state_content: state
+              tap_action:
+                action: navigate
+                navigation_path: '#popup_music'
+      - type: custom:bubble-card
+        card_type: separator
+        name: Routines
+        modules:
+          - origami_base
+          - origami_header
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_tiles
+        origami_tiles:
+          layout: list
+          sign: run
+        sub_button:
+          bottom:
+            - name: Daily Mix
+              icon: mdi:playlist-music
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.play_daily_mix
+            - name: Chill Music
+              icon: mdi:music-note-eighth
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.play_chill_music
+            - name: All Music
+              icon: mdi:music-box-multiple
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.play_all_music
+            - name: Bedtime
+              icon: mdi:bed
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.bedtime
+            - name: Bedtime Reading
+              icon: mdi:book-open-page-variant
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.bedtime_reading
+            - name: Reset Volume
+              icon: mdi:volume-high
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.set_default_audio_levels
+      - type: custom:bubble-card
+        card_type: separator
+        name: More
+        modules:
+          - origami_base
+          - origami_header
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_tiles
+        origami_tiles:
+          layout: list
+          slim: true
+          dividers: true
+        sub_button:
+          bottom:
+            - entity: calendar.justchillin1414_gmail_com
+              name: Calendar
+              icon: mdi:calendar-month-outline
+              origami_tiles:
+                state: ${attr.message ?? ''}
+              tap_action:
+                action: navigate
+                navigation_path: /calendar
+            - entity: todo.shopping_list
+              name: Shopping list
+              icon: mdi:cart-outline
+              origami_tiles:
+                state: "${state === '1' ? '1 item' : state + ' items'}"
+              tap_action:
+                action: navigate
+                navigation_path: /todo?entity_id=todo.shopping_list
+            - name: Server
+              icon: mdi:server
+              origami_tiles:
+                state: Overview
+              tap_action:
+                action: navigate
+                navigation_path: '#popup_server'

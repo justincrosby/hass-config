@@ -1,0 +1,173 @@
+type: grid
+columns: 2
+square: false
+cards:
+  # Living Room
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: light.living_room_lights
+    name: Living Room
+    icon: mdi:sofa
+    modules:
+      - origami_base
+    origami_base:
+      tile: true
+      vertical: true
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_living_room'
+      hold_action:
+        action: more-info
+    sub_button:
+      main:
+        - icon: mdi:chevron-right
+          origami_base:
+            icon: >-
+              ${!['off', 'standby', 'unavailable', 'unknown'].includes(states('media_player.lg_tv')) ? 'mdi:television'
+              : states('media_player.mass_living_room') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}
+      bottom:
+        - entity: sensor.living_room_temperature_humidity_sensor_air_temperature
+          icon: mdi:circle
+          origami_base:
+            color: >-
+              ${(t => [[12, '#728FA8B3'], [15, '#7C97A9B3'], [17, '#8BA2A8B3'], [18.5, '#9AAEA3B3'],
+              [22, '#88A37EB3'], [24, '#99A677B3'], [25, '#AEA76FB3'], [26, '#BB9F68B3'],
+              [27, '#C0935FB3'], [28, '#BF8A5FB3'], [29, '#BB7E5DB3'], [30.5, '#B3735CB3'],
+              [32, '#AA6A5AB3'], [Infinity, '#9C6056B3']]
+              .find(([top]) => t <= top)?.[1] ?? 'transparent')
+              (hass.config.unit_system.temperature === '°F' ? (state - 32) / 1.8 : parseFloat(state))}
+        - entity: sensor.living_room_temperature_humidity_sensor_air_temperature
+          show_icon: false
+          origami_base:
+            name: ${num(state, 0)}° |
+        - entity: sensor.living_room_temperature_humidity_sensor_humidity
+          show_icon: false
+          origami_base:
+            name: ${num(state, 0, '%')}
+
+  # Bedroom
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: light.bedroom_lights
+    name: Bedroom
+    icon: mdi:bed-king-outline
+    modules:
+      - origami_base
+    origami_base:
+      tile: true
+      vertical: true
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_bedroom'
+      hold_action:
+        action: more-info
+    sub_button:
+      main:
+        - icon: mdi:chevron-right
+          origami_base:
+            icon: >-
+              ${!['off', 'standby', 'unavailable', 'unknown'].includes(states('media_player.master_bedroom_tv')) ? 'mdi:television'
+              : states('media_player.mass_master_bedroom') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}
+      bottom:
+        - entity: sensor.bedroom_temperature_humidity_sensor_air_temperature
+          icon: mdi:circle
+          origami_base:
+            color: >-
+              ${(t => [[12, '#728FA8B3'], [15, '#7C97A9B3'], [17, '#8BA2A8B3'], [18.5, '#9AAEA3B3'],
+              [22, '#88A37EB3'], [24, '#99A677B3'], [25, '#AEA76FB3'], [26, '#BB9F68B3'],
+              [27, '#C0935FB3'], [28, '#BF8A5FB3'], [29, '#BB7E5DB3'], [30.5, '#B3735CB3'],
+              [32, '#AA6A5AB3'], [Infinity, '#9C6056B3']]
+              .find(([top]) => t <= top)?.[1] ?? 'transparent')
+              (hass.config.unit_system.temperature === '°F' ? (state - 32) / 1.8 : parseFloat(state))}
+        - entity: sensor.bedroom_temperature_humidity_sensor_air_temperature
+          show_icon: false
+          origami_base:
+            name: ${num(state, 0)}° |
+        - entity: sensor.bedroom_temperature_humidity_sensor_humidity
+          show_icon: false
+          origami_base:
+            name: ${num(state, 0, '%')}
+
+  # Kitchen
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: light.kitchen_lights
+    name: Kitchen
+    icon: mdi:countertop-outline
+    modules:
+      - origami_base
+    origami_base:
+      tile: true
+      vertical: true
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_kitchen'
+      hold_action:
+        action: more-info
+    sub_button:
+      main:
+        - icon: mdi:chevron-right
+          origami_base:
+            icon: >-
+              ${states('media_player.mass_kitchen') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}
+
+  # Dining Room
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: light.dining_room_lights
+    name: Dining Room
+    icon: mdi:silverware-fork-knife
+    modules:
+      - origami_base
+    origami_base:
+      tile: true
+      vertical: true
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_dining_room'
+      hold_action:
+        action: more-info
+    sub_button:
+      main:
+        - icon: mdi:chevron-right
+          origami_base:
+            icon: >-
+              ${states('media_player.mass_backyard') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}
+
+  # Bathroom
+  - type: custom:bubble-card
+    card_type: button
+    button_type: name
+    entity: media_player.mass_master_bathroom
+    name: Bathroom
+    icon: mdi:bathtub
+    modules:
+      - origami_base
+    origami_base:
+      tile: true
+      vertical: true
+    button_action:
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_bathroom'
+      hold_action:
+        action: more-info
+    sub_button:
+      main:
+        - icon: mdi:chevron-right
+          origami_base:
+            icon: >-
+              ${states('media_player.mass_master_bathroom') === 'playing' ? 'mdi:music-note' : 'mdi:chevron-right'}
+      bottom:
+        - entity: media_player.mass_master_bathroom
+          show_icon: false
+          origami_base:
+            name: "${state === 'playing' ? format(entity) : ''}"

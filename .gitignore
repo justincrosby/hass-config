@@ -35,3 +35,8 @@ themes/
 .cache/
 beatify/
 quizify/
+
+# Vendored Origami files (from github.com/hazymorning/origami)
+# Theme, fonts, and companion cards under themes/ and www/ are already ignored above.
+/bubble_card/modules/origami_*.yaml
+/dashboard/origami_parts/cards/favorites_header.yaml

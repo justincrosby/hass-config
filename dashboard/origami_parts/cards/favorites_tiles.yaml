@@ -1,0 +1,76 @@
+# Each tile is a sub-button. Its visibility conditions decide when it appears.
+type: custom:bubble-card
+card_type: sub-buttons
+modules:
+  - origami_base
+  - origami_tiles
+origami_tiles:
+  scroll: true
+grid_options:
+  columns: full
+  rows: auto
+sub_button:
+  bottom:
+    # Music, while the home audio player is playing, with the cover as its picture
+    - name: Music
+      entity: media_player.mass_home
+      icon: mdi:speaker
+      force_icon: true
+      origami_tiles:
+        color: var(--state-media_player-active-color)
+        image: ${attr.entity_picture}
+      visibility:
+        - condition: state
+          entity: media_player.mass_home
+          state: playing
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_music'
+      hold_action:
+        action: more-info
+    # TV, while it's on
+    - name: TV
+      entity: media_player.lg_tv
+      icon: mdi:television
+      visibility:
+        - condition: state
+          entity: media_player.lg_tv
+          state_not:
+            - 'off'
+            - standby
+            - unavailable
+            - unknown
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_tv'
+      hold_action:
+        action: more-info
+    # Lights, while any light is on
+    - name: Lights
+      entity: light.all_lights
+      icon: mdi:lightbulb-on
+      visibility:
+        - condition: state
+          entity: light.all_lights
+          state: 'on'
+      tap_action:
+        action: navigate
+        navigation_path: '#popup_lights'
+      hold_action:
+        action: more-info
+    # Shopping list, while it has items, with their count as its name
+    - name: Shopping
+      entity: todo.shopping_list
+      icon: mdi:cart-outline
+      origami_tiles:
+        name: "${num(state, 0)} ${Number(state) === 1 ? 'item' : 'items'}"
+        state: To buy
+      visibility:
+        - condition: numeric_state
+          entity: todo.shopping_list
+          above: 0
+      tap_action:
+        action: navigate
+        navigation_path: /todo?entity_id=todo.shopping_list
+      hold_action:
+        action: more-info

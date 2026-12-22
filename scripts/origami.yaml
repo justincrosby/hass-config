@@ -1,0 +1,216 @@
+playback:
+  alias: Playback
+  description: Plays, pauses, skips or shuffles on the selected speaker, or saves its song as a favorite in Music Assistant. In a group, the group's leader gets the command.
+  mode: queued
+  fields:
+    speaker:
+      description: The dropdown helper that selects the speaker, or a speaker
+      example: input_select.selected_speaker
+      selector:
+        entity:
+          domain:
+            - input_select
+            - media_player
+    command:
+      description: What to do.
+      example: play_pause
+      selector:
+        select:
+          options:
+            - play_pause
+            - previous_track
+            - next_track
+            - shuffle
+            - favorite
+  sequence:
+    - variables:
+        selected: "{{ states(speaker) if speaker.startswith('input_select.') else speaker }}"
+        leader: "{{ (state_attr(selected, 'group_members') or [selected])[0] }}"
+    - choose:
+        - alias: Shuffle
+          conditions: "{{ command == 'shuffle' }}"
+          sequence:
+            - action: media_player.shuffle_set
+              target:
+                entity_id: "{{ leader }}"
+              data:
+                shuffle: "{{ not state_attr(leader, 'shuffle') }}"
+        - alias: Favorite
+          conditions: "{{ command == 'favorite' }}"
+          sequence:
+            - variables:
+                device: "{{ device_id(selected) }}"
+                button: >-
+                  {{ (integration_entities('music_assistant') | select('match', 'button\\.')
+                  | select('in', device_entities(device) if device else []) | list + [''])[0] }}
+            - condition: template
+              value_template: "{{ button != '' }}"
+            - action: button.press
+              target:
+                entity_id: "{{ button }}"
+      default:
+        - action: "media_player.media_{{ command }}"
+          target:
+            entity_id: "{{ leader }}"
+
+set_group_volume:
+  alias: Set group volume
+  description: Sets the volume of the selected speaker and the speakers in its group. Their average takes the new volume, and the balance between them stays.
+  mode: queued
+  fields:
+    speaker:
+      description: The dropdown helper that selects the speaker, or a speaker
+      example: input_select.selected_speaker
+      selector:
+        entity:
+          domain:
+            - input_select
+            - media_player
+    volume:
+      description: The new volume in percent
+      example: 20
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+  sequence:
+    - variables:
+        selected: "{{ states(speaker) if speaker.startswith('input_select.') else speaker }}"
+        members: "{{ state_attr(selected, 'group_members') or [selected] }}"
+        levels: "{{ members | map('state_attr', 'volume_level') | select('number') | list }}"
+        before: "{{ levels | sum / levels | count if levels else 0 }}"
+        after: "{{ volume | float(0) / 100 }}"
+    - repeat:
+        for_each: "{{ members }}"
+        sequence:
+          - action: media_player.volume_set
+            target:
+              entity_id: "{{ repeat.item }}"
+            data:
+              volume_level: >-
+                {% set level = state_attr(repeat.item, 'volume_level') | float(0) %}
+                {% set wanted = level * after / before if before > 0 else after %}
+                {{ 0 if after == 0 else ([[wanted, 0.01 if level > 0 else 0] | max, 1] | min) | round(2) }}
+
+group_speakers:
+  alias: Group speakers
+  description: Adds a speaker to the group of the selected speaker or takes it out, adds every free speaker, or ends the group.
+  mode: queued
+  fields:
+    speaker:
+      description: The dropdown helper that selects the speaker, or a speaker
+      example: input_select.selected_speaker
+      selector:
+        entity:
+          domain:
+            - input_select
+            - media_player
+    member:
+      description: The speaker to add to the group or to take out.
+      example: media_player.mass_kitchen
+      selector:
+        entity:
+          domain: media_player
+    all:
+      description: Adds every speaker of the helper that plays nothing and uses no input
+      example: true
+      selector:
+        boolean: {}
+    ungroup:
+      description: Ends the group, so each speaker plays on its own
+      example: true
+      selector:
+        boolean: {}
+  sequence:
+    - variables:
+        selected: "{{ states(speaker) if speaker.startswith('input_select.') else speaker }}"
+        leader: "{{ (state_attr(selected, 'group_members') or [selected])[0] }}"
+        members: "{{ state_attr(leader, 'group_members') or [leader] }}"
+    - choose:
+        - alias: End the group
+          conditions: "{{ ungroup | default(false) and members | count > 1 }}"
+          sequence:
+            - action: media_player.unjoin
+              target:
+                entity_id: "{{ members[1:] }}"
+        - alias: Add every free speaker
+          conditions: "{{ all | default(false) }}"
+          sequence:
+            - variables:
+                free: >-
+                  {% set ns = namespace(free=[]) %}
+                  {% for s in state_attr(speaker, 'options') or [] %}
+                    {% if s not in members
+                       and states(s) not in ['playing', 'buffering', 'unavailable', 'unknown']
+                       and (state_attr(s, 'source') or '') is not search('bluetooth|optical|coax|hdmi|line|aux', ignorecase=true) %}
+                      {% set ns.free = ns.free + [s] %}
+                    {% endif %}
+                  {% endfor %}
+                  {{ ns.free }}
+            - if: "{{ free | count > 0 }}"
+              then:
+                - action: media_player.join
+                  target:
+                    entity_id: "{{ leader }}"
+                  data:
+                    group_members: "{{ free }}"
+        - alias: Take the speaker out
+          conditions: "{{ member is defined and member in members }}"
+          sequence:
+            - action: media_player.unjoin
+              target:
+                entity_id: "{{ selected if member == leader else member }}"
+        - alias: Add the speaker
+          conditions: "{{ member is defined }}"
+          sequence:
+            - action: media_player.join
+              target:
+                entity_id: "{{ leader }}"
+              data:
+                group_members:
+                  - "{{ member }}"
+
+open_music:
+  alias: Open music
+  description: Opens the music pop-up from another card with a speaker selected.
+  mode: queued
+  fields:
+    speaker:
+      description: The speaker the pop-up shows.
+      example: media_player.mass_living_room
+      selector:
+        entity:
+          domain: media_player
+    dropdown:
+      description: The dropdown helper that selects the speaker
+      example: input_select.selected_speaker
+      selector:
+        entity:
+          domain: input_select
+    pop_up:
+      description: The toggle helper that opens the pop-up when it turns on
+      example: input_boolean.music_pop_up
+      selector:
+        entity:
+          domain: input_boolean
+  sequence:
+    - variables:
+        options: "{{ state_attr(dropdown, 'options') or [] }}"
+        playing: >-
+          {% set ns = namespace(found=[]) %}
+          {% for s in options if is_state(s, 'playing') and (state_attr(s, 'group_members') or [s])[0] == s %}
+          {% set ns.found = ns.found + [s] %}
+          {% endfor %}
+          {{ ns.found }}
+        wanted: "{{ speaker if speaker is defined and speaker else (playing[0] if playing | count == 1 else '') }}"
+    - if: "{{ wanted in options }}"
+      then:
+        - action: input_select.select_option
+          target:
+            entity_id: "{{ dropdown }}"
+          data:
+            option: "{{ wanted }}"
+    - action: input_boolean.turn_on
+      target:
+        entity_id: "{{ pop_up }}"

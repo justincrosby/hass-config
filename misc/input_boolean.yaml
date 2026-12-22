@@ -17,3 +17,9 @@ bedtime:
   name: Bedtime
   initial: false
   icon: mdi:bed
+music_pop_up:
+  name: Music Pop-up
+  icon: mdi:music-note
+origami_forecast:
+  name: Origami Forecast
+  icon: mdi:weather-partly-cloudy

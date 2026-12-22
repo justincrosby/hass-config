@@ -1,0 +1,34 @@
+# The rooms header, with the average temperature and the outdoor temperature.
+type: custom:bubble-card
+card_type: separator
+name: Rooms
+modules:
+  - origami_base
+  - origami_header
+origami_header:
+  weight: medium
+  value_style: chip
+  icon_size: var(--icon-size-l)
+grid_options:
+  columns: full
+  rows: auto
+sub_button:
+  main:
+    # The average of the rooms' temperature sensors
+    - name: Temperature
+      icon: mdi:thermometer
+      origami_header:
+        name: >-
+          ${(t => t.length ? num(t.reduce((a, b) => a + b, 0) / t.length, 0) + '°' : '–')(
+          ['sensor.living_room_temperature_humidity_sensor_air_temperature', 'sensor.bedroom_temperature_humidity_sensor_air_temperature']
+          .map((id) => parseFloat(states(id))).filter((v) => !isNaN(v)))}
+      tap_action:
+        action: none
+    # Outdoor temperature
+    - name: Outside
+      entity: sensor.outdoor_temperature
+      icon: mdi:weather-partly-cloudy
+      origami_header:
+        name: ${num(state, 0)}°
+      tap_action:
+        action: more-info

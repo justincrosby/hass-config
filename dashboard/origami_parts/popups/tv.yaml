@@ -1,0 +1,260 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_tv'
+name: TV
+button_type: name
+show_icon: false
+margin_top_mobile: 72px
+popup_mode: adaptive-dialog
+with_bottom_offset: true
+modules:
+  - origami_base
+  - origami_popup
+origami_popup:
+  art: media_player.shield
+cards:
+  - type: vertical-stack
+    cards:
+      # The TV card shows the app or what's playing, a power button and the receiver's volume
+      - type: custom:bubble-card
+        card_type: media-player
+        button_type: state
+        entity: media_player.lg_tv
+        name: TV
+        icon: mdi:television
+        modules:
+          - origami_base
+          - origami_media
+          - '!default'
+        origami_media:
+          layout: tv
+          cover: icon background
+          cover_mix: 20
+          cover_blur: true
+          players:
+            - media_player.shield
+        origami_base:
+          words:
+            Prime Video: Prime
+            Google Cast: Cast
+            Android TV Launcher: Launcher
+        scrolling_effect: false
+        slider_live_update: false
+        cover_background: false
+        hide:
+          power_button: true
+          previous_button: true
+          next_button: true
+          volume_button: true
+          play_pause_button: true
+        tap_action:
+          action: more-info
+        button_action:
+          tap_action:
+            action: more-info
+        sub_button:
+          bottom_layout: rows
+          main:
+            - icon: mdi:power
+              show_background: true
+              tap_action:
+                action: perform-action
+                perform_action: media_player.toggle
+                target:
+                  entity_id: media_player.lg_tv
+          bottom:
+            - entity: media_player.denon_avr_x1300w
+              sub_button_type: slider
+              always_visible: true
+        rows: auto
+
+      # Receiver sources and reset volume
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_button
+        origami_button:
+          segmented: true
+          icon_size: var(--icon-size-m)
+          padding: var(--ha-space-2) 0 var(--ha-space-2) 0
+        sub_button:
+          main: []
+          bottom:
+            - name: Sources
+              group:
+                - name: Music
+                  show_name: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.turn_on
+                    target:
+                      entity_id: script.select_source_audio
+                - name: PC
+                  show_name: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.turn_on
+                    target:
+                      entity_id: script.select_source_pc
+                - name: Shield
+                  show_name: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.turn_on
+                    target:
+                      entity_id: script.select_source_shield
+                - name: Switch
+                  show_name: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.turn_on
+                    target:
+                      entity_id: script.select_source_switch
+            - name: Volume
+              group:
+                - name: Reset
+                  icon: mdi:volume-high
+                  show_name: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.turn_on
+                    target:
+                      entity_id: script.set_default_audio_levels
+
+      # The remote has back and home buttons and a round pad with an OK button
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_button
+        origami_button:
+          background: false
+          align: center
+          icon_size: var(--icon-size-l)
+          padding: var(--ha-space-2) 0 0 0
+        styles: |-
+          ha-card .bubble-sub-button-bottom-container {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) repeat(3, var(--control-height-lg)) minmax(0, 1fr);
+            grid-template-rows: repeat(3, var(--control-height-lg));
+            grid-template-areas: "back . up . home" ". left ok right ." ". . down . .";
+            place-items: center;
+          }
+          ha-card .bubble-sub-button-bottom-container::before {
+            content: "";
+            grid-area: 1 / 2 / 4 / 5;
+            place-self: stretch;
+            border-radius: var(--radius-circle);
+            background-color: var(--fill-subtle);
+            box-shadow: var(--card-ring);
+          }
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button {
+            width: var(--control-height) !important;
+            height: var(--control-height) !important;
+            padding: 0 !important;
+            color: var(--primary-text-color) !important;
+          }
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button .bubble-sub-button-icon:not(.hidden) {
+            opacity: var(--opacity-strong) !important;
+          }
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button:is(.back, .home) {
+            width: var(--control-height-sm) !important;
+            height: var(--control-height-sm) !important;
+            border-radius: var(--ha-card-border-radius) !important;
+            background-color: var(--fill-subtle) !important;
+            box-shadow: var(--card-ring) !important;
+            --org-btn-icon-size: var(--icon-size-m);
+          }
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button.ok {
+            width: var(--control-height-lg) !important;
+            height: var(--control-height-lg) !important;
+            border-radius: var(--radius-circle) !important;
+            background-color: var(--ha-card-background) !important;
+            box-shadow: var(--ha-card-box-shadow) !important;
+          }
+          ha-card .bubble-sub-button-bottom-container .bubble-sub-button.ok .bubble-sub-button-name-container {
+            font-size: var(--ha-font-size-m) !important;
+            font-weight: var(--ha-font-weight-bold) !important;
+            opacity: var(--opacity-muted) !important;
+          }
+          .back { grid-area: back; justify-self: start; }
+          .home { grid-area: home; justify-self: end; }
+          .up { grid-area: up; }
+          .left { grid-area: left; }
+          .ok { grid-area: ok; }
+          .right { grid-area: right; }
+          .down { grid-area: down; }
+        sub_button:
+          main: []
+          bottom:
+            - name: Back
+              css_class: back
+              icon: mdi:arrow-left
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: BACK
+            - name: Home
+              css_class: home
+              icon: mdi:home
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: HOME
+            - name: Up
+              css_class: up
+              icon: mdi:chevron-up
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: UP
+            - name: Left
+              css_class: left
+              icon: mdi:chevron-left
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: LEFT
+            - name: OK
+              css_class: ok
+              show_name: true
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: CENTER
+            - name: Right
+              css_class: right
+              icon: mdi:chevron-right
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: RIGHT
+            - name: Down
+              css_class: down
+              icon: mdi:chevron-down
+              tap_action:
+                action: perform-action
+                perform_action: remote.send_command
+                target:
+                  entity_id: remote.android_tv_192_168_0_11
+                data:
+                  command: DOWN

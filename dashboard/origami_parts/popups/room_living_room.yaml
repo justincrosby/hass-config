@@ -1,0 +1,358 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_living_room'
+name: Living Room
+button_type: name
+show_icon: false
+scrolling_effect: false
+margin: 7px
+margin_top_mobile: 22px
+popup_mode: adaptive-dialog
+with_bottom_offset: true
+modules:
+  - origami_base
+  - origami_popup
+origami_popup:
+  mini_popups:
+    # The arrow beside All's slider opens a row for each lamp.
+    lamps:
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_slider
+        sub_button:
+          main: []
+          bottom:
+            - entity: light.living_room_lamp
+              name: Living room lamp
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+            - entity: light.leds_behind_couch
+              name: LEDs behind couch
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+            - entity: light.leds_behind_tv
+              name: LEDs behind TV
+              sub_button_type: slider
+              always_visible: true
+              allow_light_slider_to_0: true
+    # The palette on All opens the scenes.
+    scenes:
+      width: fit-content
+      frameless: true
+      cards:
+        - type: custom:bubble-card
+          card_type: sub-buttons
+          modules:
+            - origami_base
+            - origami_button
+          origami_button:
+            columns: 1
+            icon_size: var(--icon-size-xs)
+            active: >-
+              ${(() => {
+                const lamps = hass.states['light.living_room_lights'];
+                const since = lamps?.state === 'on' ? Date.parse(lamps.last_changed) - 10000 : Infinity;
+                return ['scene.living_room_bright', 'scene.living_room_relax', 'scene.living_room_dimmed',
+                'scene.living_room_read', 'scene.living_room_nightlight']
+                  .filter((id) => Date.parse(states(id)) >= since)
+                  .sort((a, b) => Date.parse(states(b)) - Date.parse(states(a)))[0] ?? '';
+              })()}
+          sub_button:
+            main: []
+            bottom:
+              - name: Bright
+                icon: mdi:white-balance-sunny
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.living_room_bright
+              - name: Relax
+                icon: mdi:sofa-outline
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.living_room_relax
+              - name: Dimmed
+                icon: mdi:brightness-4
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.living_room_dimmed
+              - name: Read
+                icon: mdi:book-open-page-variant
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.living_room_read
+              - name: Nightlight
+                icon: mdi:weather-night
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.living_room_nightlight
+cards:
+  - type: vertical-stack
+    cards:
+      # Media: the Music Assistant speaker and the TV
+      - type: vertical-stack
+        cards:
+          - type: custom:bubble-card
+            card_type: media-player
+            button_type: state
+            entity: media_player.mass_living_room
+            name: Speaker
+            icon: mdi:speaker
+            modules:
+              - origami_base
+              - origami_media
+            origami_base:
+              group: true
+            origami_media:
+              cover:
+                - background
+                - icon
+              cover_mix: 10
+              cover_blur: true
+            hide:
+              power_button: true
+              previous_button: true
+              next_button: true
+              volume_button: true
+              play_pause_button: true
+            tap_action:
+              action: perform-action
+              perform_action: script.open_music
+              data:
+                speaker: media_player.mass_living_room
+                dropdown: input_select.selected_speaker
+                pop_up: input_boolean.music_pop_up
+            button_action:
+              tap_action:
+                action: perform-action
+                perform_action: script.open_music
+                data:
+                  speaker: media_player.mass_living_room
+                  dropdown: input_select.selected_speaker
+                  pop_up: input_boolean.music_pop_up
+            sub_button:
+              bottom_layout: rows
+              main:
+                - icon: mdi:play
+                  show_background: true
+                  origami_base:
+                    icon: "${state === 'playing' ? 'mdi:pause' : ''}"
+                  tap_action:
+                    action: perform-action
+                    perform_action: media_player.media_play_pause
+                    target:
+                      entity_id: media_player.mass_living_room
+                - icon: mdi:skip-next
+                  show_background: false
+                  tap_action:
+                    action: perform-action
+                    perform_action: media_player.media_next_track
+                    target:
+                      entity_id: media_player.mass_living_room
+              bottom:
+                - entity: media_player.mass_living_room
+                  sub_button_type: slider
+                  always_visible: true
+            rows: auto
+          - type: custom:bubble-card
+            card_type: media-player
+            button_type: state
+            entity: media_player.lg_tv
+            name: TV
+            icon: mdi:television
+            modules:
+              - origami_base
+              - origami_media
+            origami_media:
+              layout: tv
+            hide:
+              power_button: true
+              previous_button: true
+              next_button: true
+              volume_button: true
+              play_pause_button: true
+            tap_action:
+              action: navigate
+              navigation_path: '#popup_tv'
+            button_action:
+              tap_action:
+                action: navigate
+                navigation_path: '#popup_tv'
+            sub_button:
+              bottom_layout: rows
+              main:
+                - icon: mdi:power
+                  show_background: true
+                  tap_action:
+                    action: perform-action
+                    perform_action: media_player.toggle
+                    target:
+                      entity_id: media_player.lg_tv
+              bottom:
+                - entity: media_player.lg_tv
+                  sub_button_type: slider
+                  always_visible: true
+            rows: auto
+
+      # Lights
+      - type: vertical-stack
+        cards:
+          - type: custom:bubble-card
+            card_type: separator
+            name: Lights
+            modules:
+              - origami_base
+              - origami_header
+            origami_header:
+              weight: medium
+              icon_size: var(--icon-size-s)
+            sub_button:
+              main:
+                - entity: light.living_room_lights
+                  icon: mdi:chevron-right
+                  show_name: true
+                  content_layout: icon-right
+                  show_background: false
+                  origami_header:
+                    name: >-
+                      ${(ids => (n => n ? n + ' of ' + ids.length + ' on' : 'All off')(ids.filter((id) =>
+                      states(id) === 'on').length))(attr.entity_id ?? [])}
+                  tap_action:
+                    action: navigate
+                    navigation_path: '#popup_lights'
+          - type: custom:bubble-card
+            card_type: button
+            button_type: switch
+            entity: light.living_room_lights
+            name: All
+            icon: mdi:lightbulb-multiple
+            modules:
+              - origami_base
+            button_action:
+              tap_action:
+                action: more-info
+            sub_button:
+              bottom_layout: rows
+              main:
+                - icon: mdi:palette-outline
+                  tap_action:
+                    action: fire-dom-event
+                    mini_popup: scenes
+                - icon: mdi:power
+                  show_background: true
+                  tap_action:
+                    action: toggle
+              bottom:
+                - name: All lamps
+                  group:
+                    - sub_button_type: slider
+                      always_visible: true
+                    - icon: mdi:chevron-down
+                      fill_width: false
+                      show_background: true
+                      tap_action:
+                        action: fire-dom-event
+                        mini_popup: lamps
+            state_content: state
+            rows: auto
+
+      # Climate: temperature and humidity
+      - type: vertical-stack
+        cards:
+          - type: custom:bubble-card
+            card_type: separator
+            name: Climate
+            modules:
+              - origami_base
+              - origami_header
+            origami_header:
+              weight: medium
+              icon_size: var(--icon-size-2xs)
+            sub_button:
+              main:
+                - entity: sensor.living_room_temperature_humidity_sensor_air_temperature
+                  icon: mdi:circle
+                  show_state: true
+                  show_background: false
+                  origami_header:
+                    name: >-
+                      ${num(state, 1)}° / ${num(states('sensor.living_room_temperature_humidity_sensor_humidity'), 0, '%')}
+                    color: >-
+                      ${(t => [[12, '#728FA8B3'], [15, '#7C97A9B3'], [17, '#8BA2A8B3'], [18.5, '#9AAEA3B3'],
+                      [22, '#88A37EB3'], [24, '#99A677B3'], [25, '#AEA76FB3'], [26, '#BB9F68B3'],
+                      [27, '#C0935FB3'], [28, '#BF8A5FB3'], [29, '#BB7E5DB3'], [30.5, '#B3735CB3'],
+                      [32, '#AA6A5AB3'], [Infinity, '#9C6056B3']]
+                      .find(([top]) => t <= top)?.[1] ?? 'transparent')
+                      (hass.config.unit_system.temperature === '°F' ? (state - 32) / 1.8 : parseFloat(state))}
+          - type: custom:bubble-card
+            card_type: button
+            button_type: name
+            entity: sensor.living_room_temperature_humidity_sensor_air_temperature
+            show_icon: false
+            show_name: false
+            modules:
+              - origami_base
+              - origami_graph
+            origami_base:
+              frameless: true
+            origami_graph:
+              tabs:
+                - name: Temperature
+                  entities:
+                    - sensor.living_room_temperature_humidity_sensor_air_temperature
+                - name: Humidity
+                  entities:
+                    - sensor.living_room_temperature_humidity_sensor_humidity
+            tap_action:
+              action: more-info
+            button_action:
+              tap_action:
+                action: more-info
+
+      # Everything off turns off the lamps and the TV.
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_button
+        origami_button:
+          background: false
+          align: center
+          muted: true
+          icon_size: var(--icon-size-xs)
+          padding: var(--ha-space-6) 0 0 0
+        sub_button:
+          main: []
+          bottom:
+            - name: Everything off
+              icon: mdi:power
+              show_name: true
+              origami_button:
+                disabled: >-
+                  ${['light.living_room_lights', 'media_player.lg_tv']
+                  .every((id) => ['off', 'standby', 'unavailable', 'unknown'].includes(states(id)))}
+              tap_action:
+                action: perform-action
+                perform_action: homeassistant.turn_off
+                target:
+                  entity_id:
+                    - light.living_room_lights
+                    - media_player.lg_tv

@@ -1,0 +1,384 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_music'
+# The title stays empty, so the speaker dropdown takes its place
+name: ''
+button_type: name
+show_header: true
+show_icon: false
+scrolling_effect: false
+margin: 7px
+margin_top_mobile: 0px
+popup_mode: adaptive-dialog
+with_bottom_offset: true
+trigger:
+  - condition: state
+    entity: input_boolean.music_pop_up
+    state: 'on'
+trigger_close: false
+open_action:
+  action: perform-action
+  perform_action: input_boolean.turn_off
+  target:
+    entity_id: input_boolean.music_pop_up
+modules:
+  - origami_base
+  - origami_popup
+origami_base:
+  animate: true
+origami_popup:
+  gap: var(--ha-space-4)
+  # A blurred cover of the selected speaker's music shows behind the pop-up
+  art: ${states('input_select.selected_speaker')}
+  value_style: chip
+  value_position: beside
+  mini_popups:
+    # Playlist shortcuts from the old media page
+    more:
+      width: fit-content
+      max_height: 320px
+      frameless: true
+      cards:
+        - type: custom:bubble-card
+          card_type: sub-buttons
+          modules:
+            - origami_base
+            - origami_button
+          origami_button:
+            columns: 1
+            icon_size: var(--icon-size-xs)
+          sub_button:
+            main: []
+            bottom:
+              - name: Daily Mix
+                icon: mdi:playlist-music
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.turn_on
+                  target:
+                    entity_id: script.play_daily_mix
+              - name: Chill Music
+                icon: mdi:music-note-eighth
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.turn_on
+                  target:
+                    entity_id: script.play_chill_music
+              - name: All Music
+                icon: mdi:music-box-multiple
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.turn_on
+                  target:
+                    entity_id: script.play_all_music
+              - name: Reset Volume
+                icon: mdi:volume-high
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.turn_on
+                  target:
+                    entity_id: script.set_default_audio_levels
+sub_button:
+  main:
+    # The speaker that the pop-up shows
+    - entity: input_select.selected_speaker
+      sub_button_type: select
+      show_icon: false
+    # Chips for other speakers that play on their own, so a tap shows them in the pop-up
+    - entity: media_player.mass_living_room
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_living_room
+    - entity: media_player.mass_kitchen
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_kitchen
+    - entity: media_player.mass_master_bedroom
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_master_bedroom
+    - entity: media_player.mass_master_bathroom
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_master_bathroom
+    - entity: media_player.mass_backyard
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_backyard
+    - entity: media_player.mass_home
+      icon: mdi:circle
+      show_name: false
+      show_background: true
+      origami_popup:
+        name: "${((attr.group_members?.length ?? 0) > 1 ? 'Group · ' : '') + name(entity)}"
+        color: var(--media-color)
+        hidden: >-
+          ${(() => { const sel = states('input_select.selected_speaker');
+          const lead = (hass.states[sel]?.attributes?.group_members ?? [sel])[0];
+          return (hass.states['input_select.selected_speaker']?.attributes?.options ?? []).find((s) => s !== lead
+          && (hass.states[s]?.attributes?.group_members ?? [s])[0] === s && states(s) === 'playing'); })() !== entity}
+      tap_action:
+        action: perform-action
+        perform_action: input_select.select_option
+        target:
+          entity_id: input_select.selected_speaker
+        data:
+          option: media_player.mass_home
+  bottom: []
+cards:
+  - type: vertical-stack
+    cards:
+      # The music card stands for the speaker that the helper selects
+      - type: custom:bubble-card
+        card_type: media-player
+        button_type: state
+        entity: input_select.selected_speaker
+        icon: mdi:music-note
+        name: >-
+          ${(p => (src => !p || ['unavailable', 'unknown'].includes(p.state) ? 'Unavailable'
+          : /bluetooth|optical|coax|hdmi|line|aux|\btv\b/i.test(src) ? format(p.entity_id, 'source')
+          : 'Nothing playing')(String(p?.attributes?.source ?? '')))(hass.states[(s =>
+          hass.states[s]?.attributes?.group_members?.[0] ?? s)(states('input_select.selected_speaker'))])}
+        modules:
+          - origami_base
+          - origami_media
+          - '!default'
+        show_icon: false
+        scrolling_effect: true
+        cover_background: false
+        tap_action:
+          action: none
+        button_action:
+          tap_action:
+            action: none
+        hide:
+          power_button: true
+          previous_button: true
+          next_button: true
+          volume_button: true
+          play_pause_button: true
+        origami_base:
+          frameless: true
+          words:
+            Optical In: TV
+        origami_media:
+          cover: above
+          leader: ${(s => hass.states[s]?.attributes?.group_members?.[0] ?? s)(states('input_select.selected_speaker'))}
+          state: >-
+            ${(p => (src => !p || ['unavailable', 'unknown'].includes(p.state) ? 'Unavailable'
+            : /bluetooth/i.test(src) ? 'Played from a phone'
+            : /optical|coax|hdmi|line|aux|\btv\b/i.test(src) ? format(p.entity_id, 'source')
+            : ['playing', 'paused'].includes(p.state) && /radio/i.test(p.attributes.media_content_id ?? '') ? 'Radio'
+            : '')(String(p?.attributes?.source ?? '')))(hass.states[(s =>
+            hass.states[s]?.attributes?.group_members?.[0] ?? s)(states('input_select.selected_speaker'))])}
+          icons:
+            bluetooth: mdi:bluetooth
+            tv: mdi:television
+            line: mdi:audio-input-rca
+            idle: mdi:music-note-off
+            'on': mdi:music-note-off
+            'off': mdi:music-note-off
+            unavailable: mdi:speaker-off
+          icon_color:
+            bluetooth: var(--media-color)
+            tv: var(--primary-text-color)
+            line: var(--primary-text-color)
+            idle: var(--disabled-color)
+            'on': var(--disabled-color)
+            'off': var(--disabled-color)
+            unavailable: var(--disabled-color)
+        rows: auto
+        sub_button:
+          bottom_layout: rows
+          main:
+            - icon: mdi:dots-horizontal
+              sub_button_type: default
+              show_background: true
+              tap_action:
+                action: fire-dom-event
+                mini_popup: more
+          bottom:
+            - name: Playback
+              group:
+                - icon: mdi:shuffle-variant
+                  sub_button_type: default
+                  origami_base:
+                    dot: >-
+                      ${(p => ['playing', 'paused'].includes(p?.state) && p.attributes.shuffle ===
+                      true)(hass.states[states('input_select.selected_speaker')])}
+                    disabled: >-
+                      ${(p => !['playing', 'paused'].includes(p?.state) || p.attributes.shuffle ===
+                      undefined)(hass.states[states('input_select.selected_speaker')])}
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.playback
+                    data:
+                      speaker: input_select.selected_speaker
+                      command: shuffle
+                - icon: mdi:skip-previous
+                  sub_button_type: default
+                  origami_base:
+                    disabled: >-
+                      ${(p => /radio/i.test(p?.attributes?.media_content_id ?? '') || !['playing', 'paused'].includes(p?.state))(
+                      hass.states[states('input_select.selected_speaker')])}
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.playback
+                    data:
+                      speaker: input_select.selected_speaker
+                      command: previous_track
+                - icon: mdi:play
+                  sub_button_type: default
+                  css_class: play
+                  origami_base:
+                    icon: "${states(states('input_select.selected_speaker')) === 'playing' ? 'mdi:pause' : ''}"
+                    disabled: ${!['playing', 'paused'].includes(states(states('input_select.selected_speaker')))}
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.playback
+                    data:
+                      speaker: input_select.selected_speaker
+                      command: play_pause
+                - icon: mdi:skip-next
+                  sub_button_type: default
+                  origami_base:
+                    disabled: ${!['playing', 'paused'].includes(states(states('input_select.selected_speaker')))}
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.playback
+                    data:
+                      speaker: input_select.selected_speaker
+                      command: next_track
+                - icon: mdi:heart-outline
+                  sub_button_type: default
+                  origami_base:
+                    icon: >-
+                      ${(p => { const d = hass.entities?.[p?.entity_id]?.device_id; const b = d &&
+                      Object.values(hass.entities).find((e) => e.platform === 'music_assistant' &&
+                      e.translation_key === 'favorite_now_playing' && e.device_id === d); const a =
+                      p?.attributes ?? {}; const start = Number.isFinite(a.media_position) &&
+                      a.media_position_updated_at ? new Date(a.media_position_updated_at) -
+                      a.media_position * 1000 : new Date(p?.last_changed); return b && new
+                      Date(hass.states[b.entity_id]?.state) > start ? 'mdi:heart' : '';
+                      })(hass.states[states('input_select.selected_speaker')])}
+                    disabled: >-
+                      ${(p => !['playing', 'paused'].includes(p?.state) ||
+                      !Object.values(hass.entities ?? {}).some((e) => e.platform === 'music_assistant' &&
+                      e.translation_key === 'favorite_now_playing' && e.device_id ===
+                      hass.entities?.[p.entity_id]?.device_id))(hass.states[states('input_select.selected_speaker')])}
+                  tap_action:
+                    action: perform-action
+                    perform_action: script.playback
+                    data:
+                      speaker: input_select.selected_speaker
+                      command: favorite
+        styles: |-
+          .bubble-sub-button-container .bubble-sub-button {
+            --bubble-sub-button-height: var(--control-height-sm);
+          }
+          ha-card .bubble-sub-button-bottom-container {
+            margin-bottom: var(--ha-space-2) !important;
+          }
+          ha-card .bubble-name-container {
+            margin-inline-end: var(--org-gap) !important;
+          }
+
+      # The volume of the selected speaker and its group
+      - type: custom:bubble-card
+        card_type: button
+        button_type: slider
+        entity: number.group_volume
+        name: "${(hass.states[states('input_select.selected_speaker')]?.attributes?.group_members?.length ?? 0) > 1 ? 'Group ·' : ''}"
+        show_name: true
+        show_icon: false
+        show_state: false
+        scrolling_effect: false
+        slider_value_position: right
+        slider_live_update: false
+        tap_action:
+          action: none
+        button_action:
+          tap_action:
+            action: none
+        modules:
+          - origami_base
+          - origami_slider

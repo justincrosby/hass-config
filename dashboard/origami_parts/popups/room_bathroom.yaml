@@ -1,0 +1,80 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_bathroom'
+name: Bathroom
+button_type: name
+show_icon: false
+scrolling_effect: false
+margin: 7px
+margin_top_mobile: 22px
+popup_mode: adaptive-dialog
+with_bottom_offset: true
+modules:
+  - origami_base
+  - origami_popup
+cards:
+  - type: vertical-stack
+    cards:
+      # Media: the bathroom speaker
+      - type: custom:bubble-card
+        card_type: media-player
+        button_type: state
+        entity: media_player.mass_master_bathroom
+        name: Speaker
+        icon: mdi:speaker
+        modules:
+          - origami_base
+          - origami_media
+        origami_base:
+          group: true
+        origami_media:
+          cover:
+            - background
+            - icon
+          cover_mix: 10
+          cover_blur: true
+        hide:
+          power_button: true
+          previous_button: true
+          next_button: true
+          volume_button: true
+          play_pause_button: true
+        tap_action:
+          action: perform-action
+          perform_action: script.open_music
+          data:
+            speaker: media_player.mass_master_bathroom
+            dropdown: input_select.selected_speaker
+            pop_up: input_boolean.music_pop_up
+        button_action:
+          tap_action:
+            action: perform-action
+            perform_action: script.open_music
+            data:
+              speaker: media_player.mass_master_bathroom
+              dropdown: input_select.selected_speaker
+              pop_up: input_boolean.music_pop_up
+        sub_button:
+          bottom_layout: rows
+          main:
+            - icon: mdi:play
+              show_background: true
+              origami_base:
+                icon: "${state === 'playing' ? 'mdi:pause' : ''}"
+              tap_action:
+                action: perform-action
+                perform_action: media_player.media_play_pause
+                target:
+                  entity_id: media_player.mass_master_bathroom
+            - icon: mdi:skip-next
+              show_background: false
+              tap_action:
+                action: perform-action
+                perform_action: media_player.media_next_track
+                target:
+                  entity_id: media_player.mass_master_bathroom
+          bottom:
+            - entity: media_player.mass_master_bathroom
+              sub_button_type: slider
+              always_visible: true
+        rows: auto

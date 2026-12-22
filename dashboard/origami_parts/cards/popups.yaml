@@ -1,0 +1,10 @@
+- !include ../popups/music.yaml
+- !include ../popups/lights.yaml
+- !include ../popups/tv.yaml
+- !include ../popups/favorites.yaml
+- !include ../popups/server.yaml
+- !include ../popups/room_living_room.yaml
+- !include ../popups/room_kitchen.yaml
+- !include ../popups/room_dining_room.yaml
+- !include ../popups/room_bedroom.yaml
+- !include ../popups/room_bathroom.yaml

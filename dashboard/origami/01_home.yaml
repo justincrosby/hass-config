@@ -1,0 +1,18 @@
+type: sections
+max_columns: 4
+title: Home
+path: overview
+icon: mdi:home
+sections:
+  - type: grid
+    cards:
+      - !include ../origami_parts/cards/menu.yaml
+      - !include ../origami_parts/cards/greeting.yaml
+      - !include ../origami_parts/cards/weather.yaml
+      - !include ../origami_parts/cards/favorites_header.yaml
+      - !include ../origami_parts/cards/favorites_tiles.yaml
+      - !include ../origami_parts/cards/rooms_header.yaml
+      - !include ../origami_parts/cards/rooms_grid.yaml
+      - !include ../origami_parts/cards/navbar.yaml
+  - type: grid
+    cards: !include ../origami_parts/cards/popups.yaml

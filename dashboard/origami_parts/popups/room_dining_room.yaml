@@ -1,0 +1,152 @@
+type: custom:bubble-card
+card_type: pop-up
+hash: '#popup_dining_room'
+name: Dining Room
+button_type: name
+show_icon: false
+scrolling_effect: false
+margin: 7px
+margin_top_mobile: 22px
+popup_mode: adaptive-dialog
+with_bottom_offset: true
+modules:
+  - origami_base
+  - origami_popup
+cards:
+  - type: vertical-stack
+    cards:
+      # Media: the backyard speaker is paired with the dining area in the old dashboard
+      - type: custom:bubble-card
+        card_type: media-player
+        button_type: state
+        entity: media_player.mass_backyard
+        name: Speaker
+        icon: mdi:speaker
+        modules:
+          - origami_base
+          - origami_media
+        origami_base:
+          group: true
+        origami_media:
+          cover:
+            - background
+            - icon
+          cover_mix: 10
+          cover_blur: true
+        hide:
+          power_button: true
+          previous_button: true
+          next_button: true
+          volume_button: true
+          play_pause_button: true
+        tap_action:
+          action: perform-action
+          perform_action: script.open_music
+          data:
+            speaker: media_player.mass_backyard
+            dropdown: input_select.selected_speaker
+            pop_up: input_boolean.music_pop_up
+        button_action:
+          tap_action:
+            action: perform-action
+            perform_action: script.open_music
+            data:
+              speaker: media_player.mass_backyard
+              dropdown: input_select.selected_speaker
+              pop_up: input_boolean.music_pop_up
+        sub_button:
+          bottom_layout: rows
+          main:
+            - icon: mdi:play
+              show_background: true
+              origami_base:
+                icon: "${state === 'playing' ? 'mdi:pause' : ''}"
+              tap_action:
+                action: perform-action
+                perform_action: media_player.media_play_pause
+                target:
+                  entity_id: media_player.mass_backyard
+            - icon: mdi:skip-next
+              show_background: false
+              tap_action:
+                action: perform-action
+                perform_action: media_player.media_next_track
+                target:
+                  entity_id: media_player.mass_backyard
+          bottom:
+            - entity: media_player.mass_backyard
+              sub_button_type: slider
+              always_visible: true
+        rows: auto
+
+      # Lights
+      - type: vertical-stack
+        cards:
+          - type: custom:bubble-card
+            card_type: separator
+            name: Lights
+            modules:
+              - origami_base
+              - origami_header
+            origami_header:
+              weight: medium
+              icon_size: var(--icon-size-s)
+            sub_button:
+              main:
+                - entity: light.dining_room_lights
+                  icon: mdi:chevron-right
+                  show_name: true
+                  content_layout: icon-right
+                  show_background: false
+                  origami_header:
+                    name: >-
+                      ${(ids => (n => n ? n + ' of ' + ids.length + ' on' : 'All off')(ids.filter((id) =>
+                      states(id) === 'on').length))(attr.entity_id ?? [])}
+                  tap_action:
+                    action: more-info
+          - type: custom:bubble-card
+            card_type: button
+            button_type: switch
+            entity: light.dining_room_lights
+            name: Dining light
+            icon: mdi:ceiling-light
+            modules:
+              - origami_base
+            origami_base:
+              compact: true
+              tile: true
+            sub_button:
+              main:
+                - entity: light.dining_room_lights
+                  sub_button_type: slider
+                  always_visible: true
+                  allow_light_slider_to_0: true
+            rows: 1
+
+      - type: custom:bubble-card
+        card_type: sub-buttons
+        modules:
+          - origami_base
+          - origami_button
+        origami_button:
+          background: false
+          align: center
+          muted: true
+          icon_size: var(--icon-size-xs)
+          padding: var(--ha-space-6) 0 0 0
+        sub_button:
+          main: []
+          bottom:
+            - name: Everything off
+              icon: mdi:power
+              show_name: true
+              origami_button:
+                disabled: >-
+                  ${['light.dining_room_lights'].every((id) =>
+                  ['off', 'standby', 'unavailable', 'unknown'].includes(states(id)))}
+              tap_action:
+                action: perform-action
+                perform_action: homeassistant.turn_off
+                target:
+                  entity_id:
+                    - light.dining_room_lights

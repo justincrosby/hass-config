@@ -1,0 +1,16 @@
+- number:
+    - name: Group volume
+      unique_id: origami_group_volume
+      unit_of_measurement: "%"
+      min: 0
+      max: 100
+      step: 1
+      state: >
+        {% set s = states('input_select.selected_speaker') %}
+        {% set v = (state_attr(s, 'group_members') or [s]) | map('state_attr', 'volume_level') | select('number') | list %}
+        {{ (v | sum / v | count * 100) | round if v else 0 }}
+      set_value:
+        - action: script.set_group_volume
+          data:
+            speaker: input_select.selected_speaker
+            volume: "{{ value }}"
