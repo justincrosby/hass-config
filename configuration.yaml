@@ -17,16 +17,9 @@ homeassistant:
     - type: homeassistant
 # Enables the frontend
 frontend:
-  themes: !include_dir_merge_named themes/
+  themes: !include themes/origami.yaml
   extra_module_url:
-    - /hacsfiles/material-you-utilities/material-you-utilities.min.js
     - /local/origami-header.js?v=0.4.3
-panel_custom:
-  - name: material-you-panel
-    url_path: material-you-configuration
-    sidebar_title: Material You Utilities
-    sidebar_icon: m3of:colors
-    module_url: /hacsfiles/material-you-utilities/material-you-utilities.min.js
 # Enable logging
 logger:
   default: warn
@@ -71,63 +64,9 @@ lovelace:
       icon: mdi:view-dashboard
       show_in_sidebar: true
   resources:
-    - url: /hacsfiles/apexcharts-card/apexcharts-card.js
-      type: module
     - url: /hacsfiles/Bubble-Card/bubble-card.js
       type: module
-    - url: /hacsfiles/button-card/button-card.js
-      type: module
-    - url: /hacsfiles/calendar-card-pro/calendar-card-pro.js
-      type: module
-    - url: /hacsfiles/lovelace-expander-card/expander-card.js
-      type: module
-    - url: /hacsfiles/llmvision-card/llmvision-card.js
-      type: module
-    - url: /hacsfiles/mediocre-hass-media-player-cards/mediocre-hass-media-player-cards.js
-      type: module
-    - url: /hacsfiles/lovelace-mushroom/mushroom.js
-      type: module
-    - url: /hacsfiles/mini-graph-card/mini-graph-card-bundle.js
-      type: module
     - url: /hacsfiles/lovelace-navbar-card/navbar-card.js
-      type: module
-    - url: /hacsfiles/simple-swipe-card/simple-swipe-card.js
-      type: module
-    - url: /hacsfiles/home-assistant-simple-tabs/simple-tabs.js
-      type: module
-    - url: /hacsfiles/timer-bar-card/timer-bar-card.js
-      type: module
-    - url: /hacsfiles/lovelace-auto-entities/auto-entities.js
-      type: module
-    - url: /hacsfiles/lovelace-card-mod/card-mod.js
-      type: module
-    - url: /hacsfiles/config-template-card/config-template-card.js
-      type: module
-    - url: /hacsfiles/kiosk-mode/kiosk-mode.js
-      type: module
-    - url: /hacsfiles/lovelace-layout-card/layout-card.js
-      type: module
-    - url: /hacsfiles/lovelace-material-components/material-components.js
-      type: module
-    - url: /hacsfiles/material-you-utilities/material-you-utilities.min.js
-      type: module
-    - url: /hacsfiles/my-cards/my-cards.js
-      type: module
-    - url: /hacsfiles/lovelace-paper-buttons-row/paper-buttons-row.js?v=20261221
-      type: module
-    - url: /hacsfiles/stack-in-card/stack-in-card.js
-      type: module
-    - url: /hacsfiles/streamline-card/streamline-card.js
-      type: module
-    - url: /hacsfiles/vertical-stack-in-card/vertical-stack-in-card.js
-      type: module
-    - url: /hacsfiles/lunar-phase-card/lunar-phase-card.js
-      type: module
-    - url: /hacsfiles/weather-forecast-extended/weatherforecastextended.js
-      type: module
-    - url: /hacsfiles/clock-weather-card-hui-icons/clock-weather-card-hui-icons.js
-      type: module
-    - url: /hacsfiles/mini-media-player/mini-media-player-bundle.js
       type: module
     - url: /local/fonts/montserrat.css
       type: css
