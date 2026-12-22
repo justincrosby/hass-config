@@ -110,10 +110,9 @@ morning:
           duration: 60
     - delay:
         minutes: 15
-    - service: grad_vol.set_volume
+    - service: pyscript.fade_out_playlist
       data:
         entity_id: "{{ states('sensor.media_player_selected_output') }}"
-        volume_level: 0.01
         duration: 20
     - delay:
         seconds: 20

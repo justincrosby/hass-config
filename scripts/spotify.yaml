@@ -5,7 +5,7 @@ play_all_music:
       data:
         entity_id: "{{ states('sensor.media_player_selected_output') }}"
         playlist_uri: !secret all_music_playlist_uri
-        volume_level: !secret default_home_audio_volume
+        duration: 20
 play_chill_music:
   alias: Play Chill Music Playlist
   sequence:
@@ -14,17 +14,35 @@ play_chill_music:
         entity_id: script.play_chill_music_var
       data:
         variables:
-          volume_level: !secret default_home_audio_volume
           duration: 20
 play_chill_music_var:
   alias: Play Chill Music Playlist with Volume Select
+  fields:
+    volume_level:
+      description: Optional target volume (0.0-1.0). Leave unset or 0 for each speaker's default.
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+    duration:
+      description: Fade-in duration in seconds
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: seconds
   sequence:
+    - variables:
+        target_volume: "{{ volume_level | default(0) | float(0) }}"
+        fade_duration: "{{ duration | default(20) | int(20) }}"
     - service: pyscript.start_playlist
       data:
         entity_id: "{{ states('sensor.media_player_selected_output') }}"
         playlist_uri: !secret chill_music_playlist_uri
-        volume_level: "{{ volume_level }}"
-        duration: "{{ duration }}"
+        volume_level: "{{ target_volume if target_volume > 0 else 0 }}"
+        duration: "{{ fade_duration }}"
 play_daily_mix:
   alias: Play Daily Mix Playlist
   sequence:
@@ -40,4 +58,4 @@ play_daily_mix:
       data:
         entity_id: '{{ states("sensor.media_player_selected_output") }}'
         playlist_uri: "{{ random_playlist['items'][0]['uri'] }}"
-        volume_level: !secret default_home_audio_volume
+        duration: 20
