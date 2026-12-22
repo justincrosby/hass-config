@@ -38,19 +38,46 @@
       target:
         entity_id: automation.bedroom_motion_detected
 - alias: Bedroom motion no longer detected
-  trigger:
-    platform: state
-    entity_id: binary_sensor.bedroom_presence
-    to: "off"
-    for:
-      minutes: 5
-  action:
-    - service: light.turn_off
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bedroom_sensor_motion_detection
+      to: "off"
+      for:
+        minutes: 10
+    - trigger: state
+      entity_id: binary_sensor.bedroom_presence
+      to: "off"
+      for:
+        minutes: 10
+    - trigger: state
+      entity_id: light.bedroom_lights
+      to: "on"
+      for:
+        minutes: 10
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.bedroom_sensor_motion_detection
+      state: "off"
+    - condition: state
+      entity_id: binary_sensor.bedroom_presence
+      state: "off"
+    - condition: state
+      entity_id: input_boolean.bedtime
+      state: "off"
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: light.bedroom_lights
+          state: "on"
+        - condition: state
+          entity_id: light.closet_light
+          state: "on"
+  actions:
+    - action: light.turn_off
       target:
-        entity_id: light.bedroom_lights
-    - service: light.turn_off
-      target:
-        entity_id: light.closet_light
+        entity_id:
+          - light.bedroom_lights
+          - light.closet_light
 - alias: Bedroom lights on
   trigger:
     platform: event

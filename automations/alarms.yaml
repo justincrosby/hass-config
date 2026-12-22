@@ -1,17 +1,25 @@
 - alias: Alarm
-  trigger:
-    platform: state
-    entity_id: binary_sensor.alarm_time
-    to: "on"
-  action:
-    - service: script.turn_on
+  triggers:
+    - trigger: time
+      at: input_datetime.workday_alarm_time
+      id: workday
+    - trigger: time
+      at: input_datetime.weekend_alarm_time
+      id: weekend
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ (trigger.id == 'workday' and is_state('binary_sensor.workday_sensor', 'on') and is_state('input_boolean.workday_alarm', 'on'))
+           or (trigger.id == 'weekend' and is_state('binary_sensor.workday_sensor', 'off') and is_state('input_boolean.weekend_alarm', 'on')) }}
+  actions:
+    - action: script.turn_on
       target:
         entity_id: script.morning
 - alias: Update Alarms
-  trigger:
-    platform: time
-    at: "03:00:00"
-  action:
-    - service: script.turn_on
+  triggers:
+    - trigger: time
+      at: "03:00:00"
+  actions:
+    - action: script.turn_on
       target:
         entity_id: script.update_alarms

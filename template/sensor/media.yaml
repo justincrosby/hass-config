@@ -132,7 +132,7 @@
         {% endif %}
       {% elif is_state("media_player.master_bedroom_audio", "playing") %}
         {% if state_attr("media_player.master_bedroom_audio", "app_name") == "Music Assistant" %}
-          media_player.master_bedroom
+          media_player.mass_master_bedroom
         {% else %}
           media_player.master_bedroom_audio
         {% endif %}

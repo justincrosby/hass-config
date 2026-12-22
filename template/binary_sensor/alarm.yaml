@@ -1,12 +1,4 @@
 - binary_sensor:
-  - default_entity_id: binary_sensor.alarm_time
-    state: >
-      {% if is_state("binary_sensor.workday_sensor", "on") %}
-        {{ (strptime(states("sensor.time"), "%H:%M").hour == states("input_number.workday_hours")|int) and (strptime(states("sensor.time"), "%H:%M").minute >= states("input_number.workday_minutes")|int) and (strptime(states("sensor.time"), "%H:%M").minute < states("input_number.workday_minutes")|int + 5) }}
-      {% else %}
-        {{ (strptime(states("sensor.time"), "%H:%M").hour == states("input_number.weekend_hours")|int) and (strptime(states("sensor.time"), "%H:%M").minute >= states("input_number.weekend_minutes")|int) and (strptime(states("sensor.time"), "%H:%M").minute < states("input_number.weekend_minutes")|int + 5) }}
-      {% endif %}
-    name: Alarm Time
   - default_entity_id: binary_sensor.alarm_full
     state: >
       {% if is_state("binary_sensor.workday_sensor", "on") %}

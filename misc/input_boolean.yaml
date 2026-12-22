@@ -4,12 +4,6 @@ workday_alarm:
 weekend_alarm:
   name: Weekend Alarm
   icon: mdi:alarm
-fish_fed_tracker:
-  name: Fish Fed Tracker
-  icon: mdi:fish
-plants_watered_tracker:
-  name: Plants Watered Tracker
-  icon: mdi:flower
 enable_presence_automations:
   name: Presence
   initial: false

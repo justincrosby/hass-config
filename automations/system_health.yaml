@@ -1,0 +1,104 @@
+- alias: Backup and Update Digest
+  triggers:
+    - trigger: time
+      at: "09:00:00"
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set last = states('sensor.backup_last_successful_automatic_backup') %}
+        {% if last in ['unknown', 'unavailable', 'none', ''] %}
+          {% set backup_stale = true %}
+        {% else %}
+          {% set backup_stale = (now().timestamp() - as_timestamp(last)) > 3 * 86400 %}
+        {% endif %}
+        {{ backup_stale or states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}
+  actions:
+    - action: notify.mobile_app_pixel_10_pro
+      data:
+        title: "Backup and update digest"
+        message: >-
+          {% set last = states('sensor.backup_last_successful_automatic_backup') %}
+          {% set next = states('sensor.backup_next_scheduled_automatic_backup') %}
+          {% set updates = states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list %}
+          Backup: {% if last in ['unknown', 'unavailable', 'none', ''] %}no successful automatic backup recorded{% else %}{{ ((now().timestamp() - as_timestamp(last)) / 86400) | round(1) }} days since last success ({{ as_timestamp(last) | timestamp_custom('%Y-%m-%d %H:%M') }}){% endif %}.
+          Next scheduled backup: {% if next in ['unknown', 'unavailable', 'none', ''] %}unknown / not scheduled{% else %}{{ as_timestamp(next) | timestamp_custom('%Y-%m-%d %H:%M') }}{% endif %}.
+          Updates available: {{ updates | count }}{% if updates %}: {% for u in updates %}{{ state_attr(u, 'friendly_name') or u }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+
+- alias: TrueNAS and Docker Container Health Alert
+  triggers:
+    - trigger: state
+      entity_id:
+        - sensor.code_server_container_status
+        - sensor.espresense_companion_espresense_1_container_status
+        - sensor.flaresolverr_container_status
+        - sensor.govee2mqtt_container_status
+        - sensor.ha_mcp_container_status
+        - sensor.homeassistant_container_status
+        - sensor.ix_dockge_dockge_1_container_status
+        - sensor.ix_pihole_community_pihole_1_container_status
+        - sensor.ix_romm_postgres_1_container_status
+        - sensor.ix_romm_redis_1_container_status
+        - sensor.ix_romm_romm_1_container_status
+        - sensor.jellyfin_container_status
+        - sensor.mealie_recipe_app_1_container_status
+        - sensor.mosquitto_container_status
+        - sensor.mqdockerup_container_status
+        - sensor.music_assistant_server_container_status
+        - sensor.nginx_proxy_manager_nginx_proxy_manager_1_container_status
+        - sensor.nightscout_container_status
+        - sensor.nightscout_mongo_1_container_status
+        - sensor.ollama_container_status
+        - sensor.open_webui_container_status
+        - sensor.prowlarr_container_status
+        - sensor.sonarr_container_status
+        - sensor.transmission_container_status
+        - sensor.zwave_js_ui_container_status
+      from: "running"
+      for:
+        minutes: 2
+      id: container
+    - trigger: state
+      entity_id:
+        - binary_sensor.truenas_system_pool_healthy
+        - binary_sensor.truenas_system_boot_pool_healthy
+      to: "off"
+      for:
+        minutes: 2
+      id: truenas
+    - trigger: state
+      entity_id:
+        - binary_sensor.truenas_apps_dockge
+        - binary_sensor.truenas_apps_pihole_community
+        - binary_sensor.truenas_apps_romm
+      to: "off"
+      for:
+        minutes: 2
+      id: truenas
+  conditions:
+    - condition: template
+      value_template: >-
+        {% if trigger.id == 'container' %}
+          {{ trigger.to_state.state in ['exited', 'dead', 'restarting', 'paused', 'created'] }}
+        {% else %}
+          {{ trigger.to_state.state == 'off' }}
+        {% endif %}
+  actions:
+    - action: notify.mobile_app_pixel_10_pro
+      data:
+        title: "Home Assistant: System health alert"
+        message: >-
+          {% set problems = [] %}
+          {% if trigger.id == 'container' %}
+            {% set name = state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id %}
+            {% set problems = problems + [name ~ ' is ' ~ trigger.to_state.state] %}
+          {% endif %}
+          {% set unhealthy = states.binary_sensor
+               | selectattr('entity_id', 'match', '^binary_sensor\\.truenas_(system_pool_healthy|system_boot_pool_healthy|apps_.*)$')
+               | selectattr('state', 'eq', 'off')
+               | map(attribute='name') | list %}
+          {% if unhealthy %}
+            {% set problems = problems + ['Unhealthy TrueNAS: ' ~ unhealthy | join(', ')] %}
+          {% endif %}
+          {{ problems | join('; ') }}
+  mode: queued
+  max: 10

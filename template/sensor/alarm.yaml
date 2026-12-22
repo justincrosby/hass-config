@@ -1,20 +1,14 @@
 - sensor:
   - default_entity_id: sensor.workday_alarm
     name: Workday Alarm
-    state: >
-      {%- if states("input_number.workday_minutes") | int < 10 -%}
-        {{ states("input_number.workday_hours") | int }}:0{{ states("input_number.workday_minutes") | int }}
-      {%- else -%}
-        {{ states("input_number.workday_hours") | int }}:{{ states("input_number.workday_minutes") | int }}
-      {%- endif -%}
+    state: >-
+      {% set parts = states("input_datetime.workday_alarm_time").split(":") %}
+      {{ parts[0] | int }}:{{ parts[1] }}
   - default_entity_id: sensor.weekend_alarm
     name: Weekend Alarm
-    state: >
-      {%- if states("input_number.weekend_minutes") | int < 10 -%}
-        {{ states("input_number.weekend_hours") | int }}:0{{ states("input_number.weekend_minutes") | int }}
-      {%- else -%}
-        {{ states("input_number.weekend_hours") | int }}:{{ states("input_number.weekend_minutes") | int }}
-      {%- endif -%}
+    state: >-
+      {% set parts = states("input_datetime.weekend_alarm_time").split(":") %}
+      {{ parts[0] | int }}:{{ parts[1] }}
   - default_entity_id: sensor.next_alarm_day
     name: Next Alarm Day
     state: >-

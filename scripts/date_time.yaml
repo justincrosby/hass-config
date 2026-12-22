@@ -17,14 +17,13 @@ update_weekday_alarm:
     - condition: state
       entity_id: input_boolean.workday_alarm
       state: "on"
-    - service: input_number.set_value
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.workday_alarm_time
       data:
-        entity_id: input_number.workday_hours
-        value: "{{ states('sensor.next_alarm_hour') }}"
-    - service: input_number.set_value
-      data:
-        entity_id: input_number.workday_minutes
-        value: "{{ states('sensor.next_alarm_minute') }}"
+        time: >-
+          {{ '%02d:%02d:00' | format(states('sensor.next_alarm_hour') | int,
+          states('sensor.next_alarm_minute') | int) }}
 update_weekend_alarm:
   alias: Update Weekend Alarm
   sequence:
@@ -44,14 +43,13 @@ update_weekend_alarm:
     - condition: state
       entity_id: input_boolean.weekend_alarm
       state: "on"
-    - service: input_number.set_value
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.weekend_alarm_time
       data:
-        entity_id: input_number.weekend_hours
-        value: "{{ states('sensor.next_alarm_hour') }}"
-    - service: input_number.set_value
-      data:
-        entity_id: input_number.weekend_minutes
-        value: "{{ states('sensor.next_alarm_minute') }}"
+        time: >-
+          {{ '%02d:%02d:00' | format(states('sensor.next_alarm_hour') | int,
+          states('sensor.next_alarm_minute') | int) }}
 update_alarms:
   alias: Update Alarms
   sequence:

@@ -1,0 +1,12 @@
+workday_alarm_time:
+  name: Workday Alarm Time
+  has_date: false
+  has_time: true
+  initial: "09:45:00"
+  icon: mdi:alarm
+weekend_alarm_time:
+  name: Weekend Alarm Time
+  has_date: false
+  has_time: true
+  initial: "10:15:00"
+  icon: mdi:alarm

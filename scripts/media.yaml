@@ -4,14 +4,18 @@ volume_up:
     - service: media_player.volume_set
       data:
         entity_id: media_player.denon_avr_x1300w
-        volume_level: "{{ state_attr('media_player.denon_avr_x1300w', 'volume_level') + 0.05 }}"
+        volume_level: >-
+          {% set level = state_attr('media_player.denon_avr_x1300w', 'volume_level') | float(0) + 0.05 %}
+          {{ [0, [level, 1] | min] | max }}
 volume_down:
   alias: Volume Down
   sequence:
     - service: media_player.volume_set
       data:
         entity_id: media_player.denon_avr_x1300w
-        volume_level: "{{ state_attr('media_player.denon_avr_x1300w', 'volume_level') - 0.05 }}"
+        volume_level: >-
+          {% set level = state_attr('media_player.denon_avr_x1300w', 'volume_level') | float(0) - 0.05 %}
+          {{ [0, [level, 1] | min] | max }}
 shower_time:
   alias: Increase the Volume During Shower
   sequence:
@@ -21,7 +25,7 @@ shower_time:
       target:
         entity_id: media_player.master_bathroom_speaker
       data:
-        volume_level: 0.5
+        volume_level: 0.55
     - delay:
         minutes: 15
     - service: media_player.volume_set

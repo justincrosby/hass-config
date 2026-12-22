@@ -143,7 +143,7 @@ pyscript:
 grad_vol:
 switch: !include_dir_list switches/
 light: !include_dir_merge_list lights/
-input_number: !include misc/input_number.yaml
+input_datetime: !include misc/input_datetime.yaml
 input_boolean: !include misc/input_boolean.yaml
 input_select: !include misc/input_select.yaml
 group: !include groups.yaml
